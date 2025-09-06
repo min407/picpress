@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片压缩工具</title>
+    <style>
+        :root {
+            /* 简约科技感配色 */
+            --primary-color: #6366f1;
+            --primary-hover: #4f46e5;
+            --primary-light: #818cf8;
+            --secondary-color: #6b7280;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+            --warning-color: #f59e0b;
+            
+            /* 背景色系 */
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f1f5f9;
+            --bg-card: #ffffff;
+            
+            /* 文本色系 */
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --text-tertiary: #9ca3af;
+            
+            /* 边框和分割线 */
+            --border-color: #e5e7eb;
+            --border-light: #f3f4f6;
+            
+            /* 阴影系统 */
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            
+            /* 圆角系统 */
+            --radius-sm: 0.375rem;
+            --radius: 0.5rem;
+            --radius-md: 0.75rem;
+            --radius-lg: 1rem;
+            
+            /* 间距系统 */
+            --spacing-xs: 0.5rem;
+            --spacing-sm: 0.75rem;
+            --spacing: 1rem;
+            --spacing-md: 1.5rem;
+            --spacing-lg: 2rem;
+            --spacing-xl: 3rem;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-primary: #0f172a;
+                --bg-secondary: #1e293b;
+                --bg-tertiary: #334155;
+                --bg-card: #1e293b;
+                --text-primary: #f8fafc;
+                --text-secondary: #cbd5e1;
+                --text-tertiary: #94a3b8;
+                --border-color: #334155;
+                --border-light: #475569;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--spacing-lg);
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: var(--spacing-xl);
+            padding-top: var(--spacing-md);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: var(--spacing-sm);
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.025em;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-weight: 400;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            text-align: center;
+            background-color: var(--bg-secondary);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            margin-bottom: var(--spacing-lg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-area::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .upload-area:hover::before {
+            left: 100%;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary-color);
+            background-color: var(--bg-tertiary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .upload-area.drag-over {
+            border-color: var(--primary-color);
+            background-color: var(--bg-tertiary);
+            transform: scale(1.02);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: var(--spacing);
+            filter: grayscale(0.3);
+            transition: filter 0.3s ease;
+        }
+
+        .upload-area:hover .upload-icon {
+            filter: grayscale(0);
+        }
+
+        .upload-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: var(--spacing-xs);
+            color: var(--text-primary);
+        }
+
+        .upload-hint {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 400;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .controls {
+            background-color: var(--bg-card);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--spacing-lg);
+            display: none;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+        }
+
+        .controls.active {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .control-group {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .control-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: var(--spacing-sm);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing);
+        }
+
+        .slider {
+            flex: 1;
+            height: 8px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-tertiary);
+            outline: none;
+            -webkit-appearance: none;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.2s ease;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-md);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+            border: none;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.2s ease;
+        }
+
+        .slider::-moz-range-thumb:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-md);
+        }
+
+        .slider-value {
+            min-width: 60px;
+            text-align: center;
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: 0.95rem;
+            background: var(--bg-secondary);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-light);
+        }
+
+        .button-group {
+            display: flex;
+            gap: var(--spacing);
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: var(--spacing-sm) var(--spacing-md);
+            border: none;
+            border-radius: var(--radius);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            border: 1px solid transparent;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            border-color: var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--bg-tertiary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .progress {
+            background-color: var(--bg-tertiary);
+            border-radius: var(--radius-sm);
+            height: 8px;
+            overflow: hidden;
+            margin: var(--spacing) 0;
+            position: relative;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, var(--primary-color), var(--primary-light));
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: var(--spacing-lg);
+            margin-top: var(--spacing-xl);
+        }
+
+        .image-card {
+            background-color: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .image-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--primary-light));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .image-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .image-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .image-preview {
+            display: flex;
+            gap: var(--spacing);
+            margin-bottom: var(--spacing);
+        }
+
+        .preview-item {
+            flex: 1;
+            text-align: center;
+        }
+
+        .preview-item h4 {
+            font-size: 0.85rem;
+            margin-bottom: var(--spacing-sm);
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .preview-image {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            border-radius: var(--radius);
+            background-color: var(--bg-tertiary);
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .preview-image:hover {
+            transform: scale(1.05);
+            box-shadow: var(--shadow-md);
+        }
+
+        .image-info {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .image-info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-xs);
+            padding: var(--spacing-xs) 0;
+        }
+
+        .image-info-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .compression-ratio {
+            font-weight: 600;
+            color: var(--success-color);
+            font-size: 0.9rem;
+        }
+        
+        .compression-ratio.warning {
+            color: var(--error-color);
+        }
+        
+        .success {
+            color: var(--success-color);
+            font-weight: 600;
+        }
+        
+        .warning {
+            color: var(--warning-color);
+            font-weight: 600;
+        }
+
+        .error-message {
+            background-color: #fef2f2;
+            color: var(--error-color);
+            padding: var(--spacing);
+            border-radius: var(--radius);
+            margin: var(--spacing) 0;
+            border: 1px solid #fecaca;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: var(--spacing);
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .header p {
+                font-size: 1rem;
+            }
+
+            .upload-area {
+                padding: var(--spacing-lg);
+            }
+
+            .controls {
+                padding: var(--spacing-md);
+            }
+
+            .control-group {
+                margin-bottom: var(--spacing);
+            }
+
+            .image-grid {
+                grid-template-columns: 1fr;
+                gap: var(--spacing-md);
+            }
+
+            .image-card {
+                padding: var(--spacing-md);
+            }
+
+            .image-preview {
+                flex-direction: column;
+                gap: var(--spacing-sm);
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .slider-container {
+                flex-direction: column;
+                align-items: stretch;
+                gap: var(--spacing-sm);
+            }
+
+            .slider-value {
+                text-align: center;
+            }
+        }
+
+        /* 添加更多细微动画效果 */
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .scale-in {
+            animation: scaleIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.4);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(99, 102, 241, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
+            }
+        }
+
+        /* 格式选择器优化 */
+        .format-selector select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+            outline: none;
+        }
+
+        #selectedFormatDisplay {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        #formatEstimate {
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        /* 图片卡片动画延迟 */
+        .image-card:nth-child(1) { animation-delay: 0.1s; }
+        .image-card:nth-child(2) { animation-delay: 0.2s; }
+        .image-card:nth-child(3) { animation-delay: 0.3s; }
+        .image-card:nth-child(4) { animation-delay: 0.4s; }
+        .image-card:nth-child(5) { animation-delay: 0.5s; }
+        .image-card:nth-child(6) { animation-delay: 0.6s; }
+
+        /* 悬停效果增强 */
+        .preview-image {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .upload-area:hover {
+            transform: translateY(-2px);
+        }
+
+        /* 加载动画 */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* 成功/失败状态动画 */
+        .success-message {
+            animation: slideInRight 0.5s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .error-message {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🗜️ 图片压缩工具</h1>
+            <p>支持 JPEG/PNG/WebP/AVIF 格式的批量压缩，纯本地处理，保护隐私</p>
+        </div>
+
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📸</div>
+            <div class="upload-text">点击选择图片或拖拽到此处</div>
+            <div class="upload-hint">支持 JPG、PNG、WebP、AVIF 格式，可以一次选择多张</div>
+            <input type="file" class="file-input" id="fileInput" multiple accept="image/*">
+        </div>
+
+        <div class="controls" id="controls">
+            <div class="control-group">
+                <label class="control-label">📁 选择输出格式</label>
+                <div class="format-selector">
+                    <select id="targetFormat" class="slider" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-primary);">
+                        <option value="original">保持原格式</option>
+                        <option value="image/jpeg">JPEG (推荐，文件最小)</option>
+                        <option value="image/png">PNG (无损质量)</option>
+                        <option value="image/webp">WebP (现代格式)</option>
+                        <option value="image/avif">AVIF (最新格式)</option>
+                    </select>
+                    <div id="selectedFormatDisplay" style="margin-top: 8px; padding: 8px; background: var(--bg-tertiary); border-radius: 6px; font-size: 0.9rem; display: none;">
+                        <div style="font-weight: 600; margin-bottom: 4px;">已选择格式:</div>
+                        <div id="selectedFormatInfo"></div>
+                    </div>
+                </div>
+                <div id="formatEstimate" style="margin-top: 8px; font-size: 0.9rem; color: var(--text-secondary); display: none;"></div>
+            </div>
+
+            <div class="control-group">
+                <label class="control-label">🎯 图片质量</label>
+                <div class="slider-container">
+                    <input type="range" class="slider" id="qualitySlider" min="0.1" max="1" step="0.1" value="0.8">
+                    <span class="slider-value" id="qualityValue">0.8</span>
+                </div>
+                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px;">
+                    质量越高文件越大，建议 0.7-0.9
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label class="control-label">📏 图片尺寸</label>
+                <div class="slider-container">
+                    <input type="range" class="slider" id="maxWidthSlider" min="0" max="4000" step="100" value="2000">
+                    <span class="slider-value" id="maxWidthValue">2000</span>
+                </div>
+                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px;">
+                    最大宽度：0 表示保持原尺寸
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label class="control-label">📐 图片高度</label>
+                <div class="slider-container">
+                    <input type="range" class="slider" id="maxHeightSlider" min="0" max="4000" step="100" value="2000">
+                    <span class="slider-value" id="maxHeightValue">2000</span>
+                </div>
+                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px;">
+                    最大高度：0 表示保持原尺寸
+                </div>
+            </div>
+
+            <div class="control-group">
+                <div class="button-group">
+                    <button class="btn btn-primary" id="compressBtn">
+                        🚀 开始压缩
+                    </button>
+                    <button class="btn btn-secondary" id="clearBtn">
+                        🔄 重新选择
+                    </button>
+                    <button class="btn btn-success" id="downloadAllBtn" style="display: none;">
+                        📥 打包下载
+                    </button>
+                </div>
+            </div>
+
+            <div class="progress" id="progressContainer" style="display: none;">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+        </div>
+
+        <div class="image-grid" id="imageGrid"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="script.js"></script>
+    
+    <!-- Web Worker 脚本 -->
+    <script id="worker-script" type="javascript/worker">
+        self.onmessage = function(e) {
+            const { imageData, quality, maxWidth, maxHeight, index } = e.data;
+            
+            try {
+                const result = compressImageInWorker(imageData, quality, maxWidth, maxHeight);
+                self.postMessage({
+                    success: true,
+                    result: result,
+                    index: index
+                });
+            } catch (error) {
+                self.postMessage({
+                    success: false,
+                    error: error.message,
+                    index: index
+                });
+            }
+        };
+
+        function compressImageInWorker(imageData, quality, maxWidth, maxHeight) {
+            // 计算新的尺寸
+            const { width, height } = calculateNewSize(
+                imageData.width, 
+                imageData.height, 
+                maxWidth, 
+                maxHeight
+            );
+            
+            return {
+                width: width,
+                height: height,
+                quality: quality,
+                format: imageData.format,
+                originalSize: imageData.size
+            };
+        }
+
+        function calculateNewSize(originalWidth, originalHeight, maxWidth, maxHeight) {
+            let width = originalWidth;
+            let height = originalHeight;
+            
+            if (maxWidth > 0 && width > maxWidth) {
+                height = (height * maxWidth) / width;
+                width = maxWidth;
+            }
+            
+            if (maxHeight > 0 && height > maxHeight) {
+                width = (width * maxHeight) / height;
+                height = maxHeight;
+            }
+            
+            return {
+                width: Math.round(width),
+                height: Math.round(height)
+            };
+        }
+    </script>
+</body>
+</html>

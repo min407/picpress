@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>下载功能测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-button {
+            background: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔧 下载功能修复测试</h1>
+    
+    <div class="test-section">
+        <h2>📋 修复内容</h2>
+        <div class="test-result info">
+            <h3>已修复的问题：</h3>
+            <ul>
+                <li>✅ 修复了单张图片下载功能 - 添加了原始文件名引用</li>
+                <li>✅ 修复了 ZIP 打包下载错误 - 修正了数据结构引用</li>
+                <li>✅ 添加了错误处理和调试信息</li>
+                <li>✅ 改进了下载链接的创建和清理</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>🚀 测试步骤</h2>
+        <ol>
+            <li><a href="index.html" target="_blank">打开图片压缩工具</a></li>
+            <li>上传几张测试图片</li>
+            <li>调整压缩设置（质量：0.8，最大尺寸：2000px）</li>
+            <li>点击"开始压缩"</li>
+            <li>测试单张图片下载功能</li>
+            <li>测试批量下载 ZIP 功能</li>
+        </ol>
+    </div>
+
+    <div class="test-section">
+        <h2>🔍 问题诊断</h2>
+        <button class="test-button" onclick="testDependencies()">检查依赖库</button>
+        <button class="test-button" onclick="testBrowserSupport()">检查浏览器支持</button>
+        <div id="diagnostic-results"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>💡 使用提示</h2>
+        <div class="test-result info">
+            <h3>如果仍有问题，请检查：</h3>
+            <ul>
+                <li>确保 JSZip 库已正确加载</li>
+                <li>确保浏览器支持 File API 和 Blob API</li>
+                <li>检查浏览器控制台是否有错误信息</li>
+                <li>尝试使用不同的浏览器</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function testDependencies() {
+            const results = document.getElementById('diagnostic-results');
+            results.innerHTML = '<h3>依赖库检查结果：</h3>';
+            
+            // 检查 JSZip
+            if (typeof JSZip !== 'undefined') {
+                results.innerHTML += '<div class="test-result success">✅ JSZip 库已加载</div>';
+            } else {
+                results.innerHTML += '<div class="test-result error">❌ JSZip 库未加载 - ZIP 功能将无法使用</div>';
+            }
+            
+            // 检查 ImageCompressor
+            if (typeof ImageCompressor !== 'undefined') {
+                results.innerHTML += '<div class="test-result success">✅ ImageCompressor 类已加载</div>';
+            } else {
+                results.innerHTML += '<div class="test-result error">❌ ImageCompressor 类未加载</div>';
+            }
+        }
+
+        function testBrowserSupport() {
+            const results = document.getElementById('diagnostic-results');
+            results.innerHTML = '<h3>浏览器支持检查：</h3>';
+            
+            // 检查 File API
+            if (window.File && window.FileReader && window.FileList && window.Blob) {
+                results.innerHTML += '<div class="test-result success">✅ File API 支持</div>';
+            } else {
+                results.innerHTML += '<div class="test-result error">❌ File API 不支持</div>';
+            }
+            
+            // 检查 Canvas API
+            const canvas = document.createElement('canvas');
+            if (canvas.getContext) {
+                results.innerHTML += '<div class="test-result success">✅ Canvas API 支持</div>';
+            } else {
+                results.innerHTML += '<div class="test-result error">❌ Canvas API 不支持</div>';
+            }
+            
+            // 检查 Web Worker
+            if (typeof Worker !== 'undefined') {
+                results.innerHTML += '<div class="test-result success">✅ Web Worker 支持</div>';
+            } else {
+                results.innerHTML += '<div class="test-result error">❌ Web Worker 不支持</div>';
+            }
+            
+            // 检查下载属性
+            const a = document.createElement('a');
+            if ('download' in a) {
+                results.innerHTML += '<div class="test-result success">✅ 下载属性支持</div>';
+            } else {
+                results.innerHTML += '<div class="test-result error">❌ 下载属性不支持</div>';
+            }
+        }
+    </script>
+</body>
+</html>
